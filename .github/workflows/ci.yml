@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Packages.props') }}
+
+      - name: Build
+        run: dotnet build ChangeRiskAnalyzer.sln -c Release
+
+      # Coverage is collected here and consumed by the analyzer itself in the PR workflow —
+      # the tool's own coverage factor is only meaningful when a report exists.
+      - name: Test with coverage
+        run: |
+          dotnet test ChangeRiskAnalyzer.sln --no-build -c Release \
+            --logger "trx;LogFileName=tests.trx" \
+            --results-directory TestResults \
+            --collect:"XPlat Code Coverage"
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: TestResults/**/coverage.cobertura.xml
+
+      - name: Check formatting
+        run: dotnet format ChangeRiskAnalyzer.sln --verify-no-changes --verbosity diagnostic
