@@ -151,7 +151,11 @@ public sealed partial class GitRepositoryReader : IDisposable
                 continue;
             }
 
-            bool isDefectFix = _defectPatterns.Any(p => p.IsMatch(commit.MessageShort ?? string.Empty));
+            // Match against the full message, not just the subject line. Conventional-commit
+            // subjects are terse ("chore: address review feedback") and the fact that a commit
+            // fixed something is very often only stated in the body — matching the subject alone
+            // silently under-counts defect density, which is the highest-weighted risk factor.
+            bool isDefectFix = _defectPatterns.Any(p => p.IsMatch(commit.Message ?? string.Empty));
 
             foreach (TreeEntryChanges change in changes)
             {
