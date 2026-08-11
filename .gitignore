@@ -1,0 +1,22 @@
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+TestResults/
+.vs/
+.idea/
+.vscode/
+*.user
+*.nupkg
+
+# Analyzer output
+reports/
+*.trx
+coverage.cobertura.xml
+
+# LLM response cache — machine-local, keyed by diff hash
+.cra-cache/
+
+# Secrets. API keys come from the environment and are never committed.
+appsettings.local.json
+.env
+*.env

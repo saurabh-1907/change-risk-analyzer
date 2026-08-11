@@ -1,0 +1,6 @@
+* text=auto eol=lf
+
+*.cs   text eol=lf diff=csharp
+*.sln  text eol=crlf
+*.png  binary
+*.zip  binary
